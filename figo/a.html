@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile Card</title>
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-solid-rounded/css/uicons-solid-rounded.css">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:linear-gradient(135deg,#0f172a,#1e293b,#2563eb);
+      overflow:hidden;
+    }
+
+    /* Glow circles */
+    body::before,
+    body::after{
+      content:"";
+      position:absolute;
+      width:300px;
+      height:300px;
+      border-radius:50%;
+      background:rgba(255,255,255,0.1);
+      filter:blur(50px);
+    }
+
+    body::before{
+      top:-80px;
+      left:-80px;
+    }
+
+    body::after{
+      bottom:-80px;
+      right:-80px;
+    }
+
+    .card{
+      position:relative;
+      width:350px;
+      padding:35px;
+      border-radius:25px;
+      text-align:center;
+      background:rgba(255,255,255,0.08);
+      backdrop-filter:blur(12px);
+      border:1px solid rgba(255,255,255,0.15);
+      box-shadow:0 10px 35px rgba(0,0,0,0.35);
+      color:white;
+      transition:0.4s;
+    }
+
+    .card:hover{
+      transform:translateY(-8px) scale(1.02);
+      box-shadow:0 15px 40px rgba(0,0,0,0.45);
+    }
+
+    .profile-img{
+      width:120px;
+      height:120px;
+      border-radius:50%;
+      border:4px solid #60a5fa;
+      object-fit:cover;
+      margin-bottom:20px;
+      box-shadow:0 0 25px rgba(96,165,250,0.6);
+    }
+
+    h2{
+      font-size:28px;
+      margin-bottom:10px;
+    }
+
+    .job{
+      color:#93c5fd;
+      margin-bottom:18px;
+      font-size:18px;
+    }
+
+    p{
+      color:#e2e8f0;
+      line-height:1.6;
+      margin-bottom:25px;
+    }
+
+    .socials{
+      display:flex;
+      justify-content:center;
+      gap:18px;
+    }
+
+    .socials a{
+      width:45px;
+      height:45px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:50%;
+      background:rgba(255,255,255,0.1);
+      color:white;
+      font-size:20px;
+      text-decoration:none;
+      transition:0.3s;
+    }
+
+    .socials a:hover{
+      background:#3b82f6;
+      transform:rotate(12deg) scale(1.1);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+
+    <img src="1000000174.jpg" alt="Profile" class="profile-img">
+
+    <h2>wafiq</h2>
+
+    <div class="job">Creative Graphic Designer</div>
+
+    <p>
+      Turning ideas into modern and creative designs with a touch of elegance and innovation.
+    </p>
+
+    <div class="socials">
+      <a href="#"><i class="fi fi-sr-phone-call"></i></a>
+      <a href="#"><i class="fi fi-sr-envelope"></i></a>
+      <a href="#"><i class="fi fi-sr-globe"></i></a>
+    </div>
+
+  </div>
+
+</body>
+</html>

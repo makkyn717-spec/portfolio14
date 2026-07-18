@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIGO - Communication</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --primary-red: #750505;
+        --primary-blue: #050539;
+        --accent-gold: #ffd700;
+        --accent-red: #ff6b6b;
+        --text-light: #ffffff;
+        --text-muted: #d0d0e0;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--primary-red) 0%, var(--primary-blue) 100%);
+        color: var(--text-light);
+        font-family: 'Outfit', sans-serif;
+        overflow-x: hidden;
+        min-height: 100vh;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* Animated background elements */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 20% 30%, rgba(255, 107, 107, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 70%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+        pointer-events: none;
+        z-index: 0;
+        animation: bgPulse 8s ease-in-out infinite;
+    }
+
+    body::after {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    @keyframes bgPulse {
+        0%, 100% {
+            opacity: 0.5;
+        }
+        50% {
+            opacity: 0.8;
+        }
+    }
+
+    .container {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 1000px;
+        padding: 40px 20px;
+        text-align: center;
+    }
+
+    /* Header */
+    .header {
+        margin-bottom: 80px;
+        animation: slideDown 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .header-subtitle {
+        display: inline-block;
+        font-size: 13px;
+        letter-spacing: 3px;
+        color: var(--accent-red);
+        text-transform: uppercase;
+        margin-bottom: 15px;
+        font-weight: 600;
+    }
+
+    h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(48px, 10vw, 72px);
+        font-weight: 900;
+        margin-bottom: 20px;
+        background: linear-gradient(135deg, var(--accent-gold), var(--accent-red));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -2px;
+    }
+
+    .header-description {
+        font-size: 16px;
+        color: var(--text-muted);
+        max-width: 500px;
+        margin: 0 auto;
+        line-height: 1.6;
+        font-weight: 300;
+    }
+
+    /* Contact Cards Grid */
+    .contact-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+        margin-bottom: 60px;
+    }
+
+    .contact-card {
+        position: relative;
+        padding: 40px 30px;
+        background: linear-gradient(135deg, rgba(255, 107, 107, 0.1) 0%, rgba(255, 215, 0, 0.05) 100%);
+        border: 2px solid transparent;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        overflow: hidden;
+        animation: cardAppear 0.6s ease-out backwards;
+    }
+
+    .contact-card:nth-child(1) { animation-delay: 0.1s; }
+    .contact-card:nth-child(2) { animation-delay: 0.2s; }
+    .contact-card:nth-child(3) { animation-delay: 0.3s; }
+    .contact-card:nth-child(4) { animation-delay: 0.4s; }
+
+    .contact-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        transition: left 0.6s ease;
+        z-index: 0;
+    }
+
+    .contact-card:hover::before {
+        left: 100%;
+    }
+
+    .contact-card:hover {
+        border-color: var(--accent-red);
+        transform: translateY(-10px);
+        background: linear-gradient(135deg, rgba(255, 107, 107, 0.15) 0%, rgba(255, 215, 0, 0.1) 100%);
+        box-shadow: 
+            0 20px 60px rgba(255, 107, 107, 0.3),
+            inset 0 0 30px rgba(255, 255, 255, 0.05);
+    }
+
+    .card-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .card-icon {
+        font-size: 48px;
+        margin-bottom: 20px;
+        display: block;
+        transition: transform 0.4s ease;
+        animation: iconBounce 2s ease-in-out infinite;
+    }
+
+    .contact-card:nth-child(1) .card-icon { animation-delay: 0s; }
+    .contact-card:nth-child(2) .card-icon { animation-delay: 0.3s; }
+    .contact-card:nth-child(3) .card-icon { animation-delay: 0.6s; }
+    .contact-card:nth-child(4) .card-icon { animation-delay: 0.9s; }
+
+    @keyframes iconBounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-8px);
+        }
+    }
+
+    .contact-card:hover .card-icon {
+        transform: scale(1.15) rotate(5deg);
+    }
+
+    .card-title {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 12px;
+        color: var(--text-light);
+    }
+
+    .card-info {
+        font-size: 14px;
+        color: var(--text-muted);
+        margin-bottom: 15px;
+    }
+
+    .card-value {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--accent-gold);
+        word-break: break-all;
+        transition: color 0.3s ease;
+    }
+
+    .contact-card:hover .card-value {
+        color: var(--accent-red);
+    }
+
+    .card-action {
+        display: inline-block;
+        margin-top: 15px;
+        padding: 10px 25px;
+        background: linear-gradient(135deg, var(--accent-red), var(--accent-gold));
+        color: white;
+        text-decoration: none;
+        border-radius: 50px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        transition: all 0.3s ease;
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    .contact-card:hover .card-action {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .card-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+    }
+
+    /* Footer CTA */
+    .footer-section {
+        text-align: center;
+        padding: 40px;
+        background: linear-gradient(180deg, rgba(255, 107, 107, 0.1) 0%, transparent 100%);
+        border-top: 1px solid rgba(255, 107, 107, 0.2);
+        border-radius: 20px;
+        margin-top: 40px;
+    }
+
+    .footer-text {
+        font-family: 'Playfair Display', serif;
+        font-size: 24px;
+        margin-bottom: 20px;
+        color: var(--text-light);
+    }
+
+    .social-links {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .social-link {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent-red), var(--accent-gold));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        color: white;
+    }
+
+    .social-link:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(255, 107, 107, 0.4);
+    }
+
+    /* Animations */
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes cardAppear {
+        from {
+            opacity: 0;
+            transform: scale(0.9) translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .container {
+            padding: 20px 15px;
+        }
+
+        h1 {
+            font-size: 42px;
+        }
+
+        .contact-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .contact-card {
+            padding: 30px 20px;
+        }
+
+        .card-icon {
+            font-size: 40px;
+        }
+
+        .card-title {
+            font-size: 18px;
+        }
+
+        .card-value {
+            font-size: 16px;
+        }
+    }
+
+    /* Link styles */
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+</style>
+<body>
+    <div class="container">
+        <div class="header">
+            <span class="header-subtitle">📞 Get In Touch</span>
+            <h1>Communication</h1>
+            <p class="header-description">Let's connect! Reach out through any of these channels and I'll get back to you as soon as possible.</p>
+        </div>
+
+        <div class="contact-grid">
+            <!-- Phone 1 -->
+            <div class="contact-card">
+                <div class="card-content">
+                    <span class="card-icon">📱</span>
+                    <h3 class="card-title">Mobile Phone</h3>
+                    <p class="card-info">Primary Contact</p>
+                    <div class="card-value">+20 115 207 4949</div>
+                    <a href="tel:+201152074949" class="card-action">Call Now</a>
+                </div>
+            </div>
+
+            <!-- Phone 2 -->
+            <div class="contact-card">
+                <div class="card-content">
+                    <span class="card-icon">☎️</span>
+                    <h3 class="card-title">Alternative Phone</h3>
+                    <p class="card-info">Secondary Contact</p>
+                    <div class="card-value">+20 115 207 4948</div>
+                    <a href="tel:+201152074948" class="card-action">Call Now</a>
+                </div>
+            </div>
+
+            <!-- WhatsApp -->
+            <div class="contact-card">
+                <div class="card-content">
+                    <span class="card-icon">💬</span>
+                    <h3 class="card-title">WhatsApp</h3>
+                    <p class="card-info">Chat & Message</p>
+                    <div class="card-value">+20 115 207 4949</div>
+                    <a href="https://wa.me/201152074949" class="card-action" target="_blank">Message</a>
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="contact-card">
+                <div class="card-content">
+                    <span class="card-icon">✉️</span>
+                    <h3 class="card-title">Email</h3>
+                    <p class="card-info">Business Inquiries</p>
+                    <div class="card-value">catildesgn@gmail.design</div>
+                    <a href="mailto:contact@figo.design" class="card-action">Send Email</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-section">
+            <h2 class="footer-text">Connect With Me On Social Media</h2>
+            <div class="social-links">
+                <a href="#" class="social-link" title="Instagram">📷</a>
+                <a href="#" class="social-link" title="LinkedIn">💼</a>
+                <a href="#" class="social-link" title="Behance">🎨</a>
+                <a href="#" class="social-link" title="Twitter">𝕏</a>
+                <a href="#" class="social-link" title="Facebook">f</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

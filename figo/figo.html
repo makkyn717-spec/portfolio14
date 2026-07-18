@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pixelora</title>
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-solid-rounded/css/uicons-solid-rounded.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --cyan: #00f7ff;
+      --deep: #01022d;
+      --mid: #040664;
+      --white: #ffffff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--deep);
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Space Grotesk', sans-serif;
+      cursor: none;
+    }
+
+    /* ── Custom cursor ── */
+    .cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--cyan);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform .08s, width .2s, height .2s, opacity .2s;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 38px; height: 38px;
+      border: 1.5px solid rgba(0,247,255,.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform .18s ease, width .3s, height .3s, border-color .3s;
+    }
+    body:has(a:hover) .cursor { width: 20px; height: 20px; }
+    body:has(a:hover) .cursor-ring { width: 60px; height: 60px; border-color: var(--cyan); }
+
+    /* ── Particle canvas ── */
+    #bg { position: fixed; inset: 0; z-index: 0; }
+
+    /* ── Noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; width: 100%;
+      padding: 18px 48px;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 100;
+      animation: navSlide .8s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes navSlide {
+      from { opacity: 0; transform: translateY(-30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    nav::after {
+      content: '';
+      position: absolute; bottom: 0; left: 5%; width: 90%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,247,255,.35), transparent);
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 38px;
+      letter-spacing: 4px;
+      color: var(--white);
+      position: relative;
+    }
+    .logo span { color: var(--cyan); }
+    .logo::before {
+      content: 'PIXELORA';
+      position: absolute; inset: 0;
+      color: var(--cyan);
+      clip-path: inset(0 100% 0 0);
+      animation: logoReveal 1.4s .3s cubic-bezier(.22,1,.36,1) forwards;
+      filter: blur(8px);
+    }
+    @keyframes logoReveal {
+      to { clip-path: inset(0 0% 0 0); filter: blur(0); }
+    }
+
+    nav ul { list-style: none; display: flex; gap: 12px; align-items: center; }
+
+    nav ul li { animation: navItem .6s both; }
+    nav ul li:nth-child(1) { animation-delay: .5s; }
+    nav ul li:nth-child(2) { animation-delay: .65s; }
+    nav ul li:nth-child(3) { animation-delay: .8s; }
+    nav ul li:nth-child(4) { animation-delay: .95s; }
+
+    @keyframes navItem {
+      from { opacity: 0; transform: translateY(-16px) scale(.8); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    nav ul li a {
+      width: 48px; height: 48px;
+      display: flex; justify-content: center; align-items: center;
+      border-radius: 14px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      color: rgba(255,255,255,.7);
+      font-size: 20px;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: color .3s, border-color .3s, transform .3s;
+    }
+
+    nav ul li a::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--cyan);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .35s cubic-bezier(.22,1,.36,1);
+      border-radius: inherit;
+    }
+
+    nav ul li a:hover::before { transform: scaleX(1); }
+    nav ul li a:hover { color: #000; border-color: var(--cyan); transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,247,255,.35); }
+    nav ul li a i { position: relative; z-index: 1; }
+
+    /* ── HERO CONTENT ── */
+    .content {
+      position: relative; z-index: 10;
+      height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      text-align: center;
+      padding: 0 24px;
+      gap: 0;
+    }
+
+    /* floating tag */
+    .tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0,247,255,.08);
+      border: 1px solid rgba(0,247,255,.25);
+      border-radius: 100px;
+      padding: 6px 18px;
+      color: var(--cyan);
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      animation: fadeUp .7s .9s both;
+    }
+    .tag-dot {
+      width: 6px; height: 6px;
+      background: var(--cyan);
+      border-radius: 50%;
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .4; transform: scale(.6); }
+    }
+
+    /* headline */
+    .headline-wrap { overflow: hidden; margin-bottom: 8px; }
+    .headline-wrap:nth-child(3) { margin-bottom: 0; }
+
+    .glow-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(64px, 9vw, 120px);
+      line-height: .95;
+      color: var(--white);
+      display: block;
+      animation: lineUp .9s cubic-bezier(.22,1,.36,1) both;
+      letter-spacing: 2px;
+    }
+    .glow-text.accent {
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--cyan);
+      filter: drop-shadow(0 0 14px rgba(0,247,255,.6));
+      animation-delay: .18s;
+    }
+    .glow-text.solid { animation-delay: .36s; }
+
+    @keyframes lineUp {
+      from { transform: translateY(110%); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    /* description */
+    .description {
+      font-size: clamp(15px, 1.4vw, 18px);
+      max-width: 540px;
+      line-height: 1.9;
+      color: rgba(255,255,255,.55);
+      margin-top: 32px;
+      animation: fadeUp .8s 1.1s both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CTA row */
+    .cta-row {
+      display: flex; gap: 16px; align-items: center;
+      margin-top: 44px;
+      animation: fadeUp .8s 1.35s both;
+    }
+
+    .btn-primary {
+      padding: 14px 36px;
+      background: var(--cyan);
+      color: #000;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 100px;
+      cursor: none;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute; top: -50%; left: -60%;
+      width: 40%; height: 200%;
+      background: rgba(255,255,255,.35);
+      transform: skewX(-20deg);
+      transition: left .55s ease;
+    }
+    .btn-primary:hover::after { left: 130%; }
+    .btn-primary:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 12px 32px rgba(0,247,255,.45); }
+
+    .btn-ghost {
+      padding: 14px 32px;
+      background: transparent;
+      color: rgba(255,255,255,.7);
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 100px;
+      cursor: none;
+      text-decoration: none;
+      transition: color .3s, border-color .3s, transform .3s;
+    }
+    .btn-ghost:hover { color: var(--cyan); border-color: var(--cyan); transform: translateY(-3px); }
+
+    /* decorative grid lines */
+    .grid-lines {
+      position: fixed; inset: 0; z-index: 2;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,247,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,247,255,.025) 1px, transparent 1px);
+      background-size: 80px 80px;
+    }
+
+    /* corner brackets */
+    .corner {
+      position: fixed;
+      width: 60px; height: 60px;
+      z-index: 5; pointer-events: none;
+      opacity: .35;
+    }
+    .corner.tl { top: 20px; left: 20px; border-top: 1.5px solid var(--cyan); border-left: 1.5px solid var(--cyan); }
+    .corner.tr { top: 20px; right: 20px; border-top: 1.5px solid var(--cyan); border-right: 1.5px solid var(--cyan); }
+    .corner.bl { bottom: 20px; left: 20px; border-bottom: 1.5px solid var(--cyan); border-left: 1.5px solid var(--cyan); }
+    .corner.br { bottom: 20px; right: 20px; border-bottom: 1.5px solid var(--cyan); border-right: 1.5px solid var(--cyan); }
+
+    /* scroll hint */
+    .scroll-hint {
+      position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: rgba(255,255,255,.3); font-size: 11px; letter-spacing: 3px;
+      text-transform: uppercase; z-index: 10;
+      animation: fadeUp .8s 1.8s both;
+    }
+    .scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, rgba(0,247,255,.6), transparent);
+      animation: scrollPulse 2s 2s infinite;
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity: 1; transform: scaleY(1); }
+      50%       { opacity: .3; transform: scaleY(.6); }
+    }
+
+    /* horizontal line accent */
+    .h-line {
+      position: fixed; top: 50%; left: 0; width: 80px; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,247,255,.25));
+      z-index: 5;
+    }
+    .h-line.right {
+      left: auto; right: 0;
+      background: linear-gradient(270deg, transparent, rgba(0,247,255,.25));
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <canvas id="bg"></canvas>
+  <div class="grid-lines"></div>
+
+  <div class="corner tl"></div>
+  <div class="corner tr"></div>
+  <div class="corner bl"></div>
+  <div class="corner br"></div>
+  <div class="h-line"></div>
+  <div class="h-line right"></div>
+
+  <nav>
+    <div class="logo">Pixel<span>ora</span></div>
+    <ul>
+      <li><a href="a.html" title="About"><i class="fi fi-sr-user"></i></a></li>
+      <li><a href="fo.html" title="Projects"><i class="fi fi-sr-palette"></i></a></li>
+      <li><a href="co.html" title="Gallery"><i class="fi fi-sr-picture"></i></a></li>
+      <li><a href="et.html" title="Contact"><i class="fi fi-sr-phone-call"></i></a></li>
+    </ul>
+  </nav>
+
+  <div class="content">
+    <div class="tag"><span class="tag-dot"></span> Creative Studio · Est. 2025</div>
+
+    <div class="headline-wrap"><span class="glow-text">Creative</span></div>
+    <div class="headline-wrap"><span class="glow-text accent">Graphic</span></div>
+    <div class="headline-wrap"><span class="glow-text solid">Experience</span></div>
+
+    <p class="description">
+      Transform your imagination into modern and eye-catching visuals.<br>
+      A creative space crafted for graphic designers and digital artists.
+    </p>
+
+    <div class="cta-row">
+      <a href="fo.html" class="btn-primary">Explore Work</a>
+      <a href="a.html" class="btn-ghost">About Me →</a>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+
+  <script>
+    /* ── Custom cursor ── */
+    const cur = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+    function animateCursor() {
+      cur.style.left = mx + 'px';
+      cur.style.top  = my + 'px';
+      rx += (mx - rx) * .12;
+      ry += (my - ry) * .12;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    /* ── Particle system ── */
+    const canvas = document.getElementById('bg');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width  = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const PARTICLE_COUNT = 90;
+    const particles = [];
+
+    class Particle {
+      constructor() { this.reset(true); }
+      reset(init) {
+        this.x  = Math.random() * canvas.width;
+        this.y  = init ? Math.random() * canvas.height : canvas.height + 10;
+        this.vx = (Math.random() - .5) * .35;
+        this.vy = -(Math.random() * .6 + .2);
+        this.r  = Math.random() * 1.6 + .4;
+        this.alpha = 0;
+        this.maxAlpha = Math.random() * .55 + .15;
+        this.life = 0;
+        this.maxLife = Math.random() * 300 + 200;
+        this.glow = Math.random() > .75;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life++;
+        const t = this.life / this.maxLife;
+        this.alpha = t < .15
+          ? (t / .15) * this.maxAlpha
+          : t > .75
+            ? ((1 - t) / .25) * this.maxAlpha
+            : this.maxAlpha;
+        if (this.life >= this.maxLife) this.reset(false);
+      }
+      draw() {
+        ctx.save();
+        if (this.glow) {
+          ctx.shadowColor = '#00f7ff';
+          ctx.shadowBlur  = 8;
+        }
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle   = '#00f7ff';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+
+    /* connecting lines between nearby particles */
+    function drawConnections() {
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < 100) {
+            const a = (1 - dist/100) * .08 * Math.min(particles[i].alpha, particles[j].alpha) / .5;
+            ctx.save();
+            ctx.globalAlpha = a;
+            ctx.strokeStyle = '#00f7ff';
+            ctx.lineWidth   = .5;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+    }
+
+    /* mouse-repel */
+    let mouseX = -999, mouseY = -999;
+    document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach(p => {
+        const dx = p.x - mouseX, dy = p.y - mouseY;
+        const d  = Math.sqrt(dx*dx + dy*dy);
+        if (d < 80) {
+          const force = (80 - d) / 80;
+          p.x += dx / d * force * 1.5;
+          p.y += dy / d * force * 1.5;
+        }
+        p.update();
+        p.draw();
+      });
+
+      drawConnections();
+      requestAnimationFrame(tick);
+    }
+    tick();
+
+    /* ── Glitch flicker on logo ── */
+    const logo = document.querySelector('.logo');
+    setInterval(() => {
+      logo.style.textShadow = '2px 0 #ff003c, -2px 0 #00f7ff';
+      setTimeout(() => { logo.style.textShadow = ''; }, 80);
+    }, 4000 + Math.random() * 3000);
+  </script>
+
+</body>
+</html>
